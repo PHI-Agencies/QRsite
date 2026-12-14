@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QR PHI – Le code QR devient un objet de luxe</title>
+<meta name="description" content="QR PHI crée des codes QR designés et les imprime sur t-shirts, sweats, gourdes, cartes et coques. Bobo-Dioulasso, Burkina Faso.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a6b62;--ac:#f0c23c;--ink:#0d0b09;--fg:#f6f1e7;--mut:#a9a193}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 1.05rem/1.6 "DM Sans",system-ui,sans-serif;overflow-x:hidden;transition:background .2s}
+h1,h2,h3,.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;line-height:.9}
+a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+#ld{position:fixed;inset:0;z-index:99;background:var(--ink);display:grid;place-items:center;transition:opacity .8s,visibility .8s}
+#ld.off{opacity:0;visibility:hidden}
+#ld img{width:84px;animation:sp 1.6s ease-in-out infinite}
+@keyframes sp{50%{transform:rotateY(180deg) scale(1.15)}}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:calc(1rem + env(safe-area-inset-top,0px)) 1.4rem 1rem}
+.brand{display:flex;gap:.6rem;align-items:center;text-decoration:none;font:800 1.2rem "Bricolage Grotesque"}
+.brand img{width:38px;border-radius:50%}
+.cta{background:var(--fg);color:var(--ink);font-weight:700;text-decoration:none;padding:.7rem 1.3rem;border-radius:99px;transition:transform .25s,background .3s}
+.cta:hover{transform:scale(1.07);background:var(--ac)}
+#stage{height:520vh;position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.big{position:absolute;left:0;right:0;top:50%;transform:translateY(-58%);text-align:center;font-weight:800;font-size:clamp(4rem,17vw,15rem);text-transform:uppercase;color:var(--fg);pointer-events:none}
+.big span{display:block;overflow:hidden;padding-bottom:.04em}
+.big i{display:block;font-style:normal;transition:transform .7s cubic-bezier(.2,.9,.2,1)}
+.big.sw i{transform:translateY(105%);transition:none}
+.hud{position:absolute;left:0;right:0;bottom:0;padding:1.4rem 1.4rem calc(1.6rem + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;z-index:3}
+.hud p{max-width:30ch;font-weight:500}
+.hud small{display:block;color:var(--fg);opacity:.7;margin-top:.4rem}
+.dots{display:flex;gap:.7rem}
+.dots button{width:44px;height:44px;border-radius:50%;border:3px solid var(--fg);cursor:pointer;opacity:.55;transition:transform .3s,opacity .3s}
+.dots button[aria-current=true]{opacity:1;transform:scale(1.2)}
+.hint{position:absolute;top:50%;right:1.4rem;writing-mode:vertical-rl;font-size:.8rem;letter-spacing:.3em;text-transform:uppercase;opacity:.7;z-index:3}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .5s}
+.after{position:relative;z-index:2;background:var(--ink)}
+section{padding:clamp(4.5rem,10vw,9rem) 1.4rem}
+.in{max-width:1180px;margin:auto}
+h2{font-size:clamp(2.6rem,8vw,6.5rem);font-weight:800;text-transform:uppercase;max-width:12ch}
+.lead{color:var(--mut);max-width:50ch;margin-top:1.2rem}
+.rail{display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:2.5rem 1.4rem 1rem;margin:0 -1.4rem;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(78vw,360px);scroll-snap-align:center;border-radius:1.6rem;overflow:hidden;aspect-ratio:3/4;background:#1b1712;transform:perspective(900px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg));transition:transform .25s}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.card:hover img{transform:scale(1.07)}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.on{opacity:1;transform:none}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem;margin-top:3rem}
+.plan{border:1px solid #3a342b;border-radius:2rem;padding:2.2rem;display:flex;flex-direction:column;gap:.9rem;transition:transform .35s,border-color .35s}
+.plan:hover{transform:translateY(-10px);border-color:var(--ac)}
+.plan.hot{background:var(--ac);color:var(--ink);border-color:var(--ac)}
+.plan .p{font:800 3.4rem "Bricolage Grotesque";line-height:1}.plan .p small{font-size:1rem;font-weight:500}
+.plan ul{padding-left:1.1rem}.plan .cta{margin-top:auto;text-align:center;background:var(--fg)}
+.plan.hot .cta{background:var(--ink);color:var(--fg)}
+.links{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.5rem}
+.links a{border:1px solid #3a342b;padding:.9rem 1.5rem;border-radius:99px;text-decoration:none;transition:background .3s,color .3s}
+.links a:hover{background:var(--fg);color:var(--ink)}
+footer{padding:2rem 1.4rem calc(2rem + env(safe-area-inset-bottom,0px));color:var(--mut);font-size:.9rem;text-align:center}
+@media(max-width:700px){.hint{display:none}.hud{flex-direction:column;align-items:flex-start}.big{transform:translateY(-92%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="ld"><img src="assets/logo.png" alt="QR PHI"></div>
+<nav><a class="brand" href="#"><img src="assets/logo.png" alt="">QR PHI</a><a class="cta" href="https://wa.me/22667472504" target="_blank" rel="noopener">Commander</a></nav>
+
+<div id="stage">
+<div class="pin">
+<h1 class="big" id="big" aria-live="polite"><span><i id="t1"></i></span><span><i id="t2"></i></span></h1>
+<div class="hint">Défilez pour tourner</div>
+<div class="hud">
+<div><p id="sub">Votre code QR, dessiné à vos couleurs.</p><small id="nm"></small></div>
+<div class="dots" id="dots" role="group" aria-label="Choisir un design"></div>
+</div>
+</div>
+</div>
+
+<div class="after">
+<section><div class="in">
+<h2 class="rv">Sur tout ce qui se porte</h2>
+<p class="lead rv">T-shirts, sweats, gourdes, cartes de visite, coques : chaque objet est testé au scan avant livraison.</p>
+<div class="rail" id="rail"></div>
+</div></section>
+<section><div class="in">
+<h2 class="rv">Deux formules</h2>
+<div class="plans">
+<div class="plan rv"><h3 style="font-size:2rem">Basique</h3><div class="p">5 000 <small>FCFA</small></div><p>Pour les particuliers et les cadeaux.</p><ul><li>1 QR code designé</li><li>Une seule redirection : un réseau, une photo ou une vidéo</li><li>Livraison rapide</li></ul><a class="cta" href="https://wa.me/22667472504" target="_blank" rel="noopener">Choisir Basique</a></div>
+<div class="plan hot rv"><h3 style="font-size:2rem">T-shirt</h3><div class="p">7 000 <small>FCFA</small></div><p>Votre QR code designé, porté sur un t-shirt.</p><ul><li>QR code designé</li><li>Impression sur t-shirt</li><li>Autre article : sur devis</li></ul><a class="cta" href="https://wa.me/22667472504" target="_blank" rel="noopener">Choisir T-shirt</a></div>
+</div>
+</div></section>
+<section><div class="in">
+<h2 class="rv">Parlons de votre code</h2>
+<p class="lead rv">Écrivez-nous ou appelez le +226 67 47 25 04, à Bobo-Dioulasso.</p>
+<div class="links rv"><a href="https://wa.me/22667472504" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+22667472504">Appeler</a><a href="https://www.tiktok.com/@qrphicreations" target="_blank" rel="noopener">TikTok</a><a href="https://web.facebook.com/profile.php?id=61581623601062" target="_blank" rel="noopener">Facebook</a><a href="https://chat.whatsapp.com/HeYjPXllEaE0tclcSsL7pN" target="_blank" rel="noopener">Groupe WhatsApp</a></div>
+</div></section>
+<footer>© 2025 QR PHI. Tous droits réservés.</footer>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="tex.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

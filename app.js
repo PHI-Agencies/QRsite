@@ -1,11 +1,17 @@
 (()=>{
-const V=[
+const CLAIRS=[
 {n:"Rose soleil",t:["Rose","Soleil"],bg:"#b3195f",ac:"#ffc24a",glow:"#ff4f9a",img:"assets/qr-rose-soleil.webp"},
 {n:"Rouge et vert",t:["Rouge","& Vert"],bg:"#0c6b34",ac:"#ff5a4f",glow:"#19b356",img:"assets/qr-rouge-et-vert.webp"},
 {n:"Rose et bleu",t:["Rose","& Bleu"],bg:"#1d3fbf",ac:"#ff5fa2",glow:"#4a78ff",img:"assets/qr-rose-et-bleu.webp"},
 {n:"Violet rubis",t:["Violet","Rubis"],bg:"#5a138f",ac:"#ff4d6d",glow:"#a640e0",img:"assets/qr-violet-rubis.webp"},
 {n:"Braise ardente",t:["Braise","Ardente"],bg:"#a8260f",ac:"#ffd23f",glow:"#ff5a2a",img:"assets/qr-braise-ardente.webp"},
 {n:"Lagon et or",t:["Lagon","& Or"],bg:"#0a6b72",ac:"#f0c23c",glow:"#19a9c4",img:"assets/qr-lagon-et-or.webp"}];
+const NOIRS=[
+{n:"Or et turquoise",t:["Or &","Turquoise"],bg:"#0a6b62",ac:"#f0c23c",glow:"#0fa898",img:TEX.a1},
+{n:"Braise",t:["Braise","Ardente"],bg:"#c23a12",ac:"#ffd23f",glow:"#e0481a",img:TEX.a4},
+{n:"Rose néon",t:["Rose","Néon"],bg:"#b3194a",ac:"#35e0f2",glow:"#e0256a",img:TEX.a5},
+{n:"Lagon et ambre",t:["Lagon","& Ambre"],bg:"#1d3fbf",ac:"#ffb02e",glow:"#2f5cf0",img:TEX.a9}];
+let V=CLAIRS;
 const $=s=>document.querySelector(s),R=document.documentElement,
 reduce=matchMedia("(prefers-reduced-motion:reduce)").matches,
 WA="https://wa.me/22667472504?text=";
@@ -33,7 +39,7 @@ padding:calc(4.6rem + env(safe-area-inset-top,0px)) 1rem calc(.8rem + env(safe-a
 .logo{left:60%;top:23.5%;width:12.5%;border-radius:50%}
 .qr{left:32.5%;top:23.5%;width:36%;aspect-ratio:1;border-radius:4px;transition:opacity .25s}
 .opts{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
-.noir .qr{background:#fff;padding:1.2%;box-sizing:border-box;mix-blend-mode:normal!important;border-radius:8px}
+.noir .qr{mix-blend-mode:normal!important;border-radius:8px}
 .toggle{display:flex;background:#0004;border-radius:99px;padding:4px}
 .toggle button{all:unset;cursor:pointer;min-width:4.2rem;line-height:2.5rem;border-radius:99px;font-weight:700}
 .toggle button[aria-pressed=true]{background:var(--fg);color:var(--ink)}
@@ -64,14 +70,16 @@ $("#stage").innerHTML=`<div class="hero">
 <span class="side dos"><img class="shirt" src="assets/tee-dos.webp" alt="T-shirt blanc, dos"><img class="qr" style="mix-blend-mode:multiply" alt="Code QR au dos"></span>
 </span></button></div>
 <div class="opts"><div class="toggle"><button data-b="0">Face</button><button data-b="1">Dos</button></div><div class="toggle"><button data-c="blanc" aria-pressed="true">Blanc</button><button data-c="noir" aria-pressed="false">Noir</button></div></div>
-<div class="arc" role="group" aria-label="Choisir un code QR">${V.map(v=>`<button aria-label="${v.n}"><img src="${v.img}" alt=""></button>`).join("")}<a target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux créer mon QR code personnalisé.")}">Créer<br>le mien</a></div>
+<div class="arc" role="group" aria-label="Choisir un code QR"></div>
 <div class="buy"><div><b>7 000 FCFA</b><small>Livraison gratuite au Burkina Faso</small></div><a class="cta" target="_blank" rel="noopener">Commander</a></div>
 </div>`;
 
 let i=0,back=false,timer,color="blanc";
 const order=()=>$(".buy .cta").href=WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR "+color+", design "+V[i].n+".");
 const flip=b=>{back=b;$(".flip").classList.toggle("back",b);document.querySelectorAll("[data-b]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.b===+b))};
-const M=V.length+1,ring=[...$(".arc").children];let pos=0,goal=0;
+let M,ring,pos=0,goal=0;
+const build=()=>{$(".arc").innerHTML=`${V.map(v=>`<button aria-label="${v.n}"><img src="${v.img}" alt=""></button>`).join("")}<a target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux créer mon QR code personnalisé.")}">Créer<br>le mien</a>`;M=V.length+1;ring=[...$(".arc").children];pos=goal=0;
+document.querySelectorAll(".arc>button").forEach((b,k)=>b.onclick=()=>{stop();pick(k);flip(true)})};
 const place=()=>{const b=$(".arc"),w=b.clientWidth,h=b.clientHeight,s=ring[0].offsetWidth,side=innerWidth>=800;
 ring.forEach((e,k)=>{const a=2*Math.PI*(k-pos)/M,near=(Math.cos(a)+1)/2;
 const x=side?w/2+Math.cos(a)*(w-s)/2.2:w/2+Math.sin(a)*(w-s-8)/2,y=side?h/2+Math.sin(a)*(h-s)/2.2:h/2-Math.cos(a)*(h-s-8)/2;
@@ -87,7 +95,6 @@ document.querySelectorAll(".arc>button").forEach((b,n)=>b.setAttribute("aria-cur
 order()};
 const next=()=>{if(!document.hidden&&scrollY<innerHeight/2)pick((i+1)%V.length)};
 let wait;const stop=()=>{clearTimeout(timer);clearInterval(timer);clearTimeout(wait);if(!reduce)wait=setTimeout(()=>{flip(true);timer=setInterval(next,3500)},9000)};
-document.querySelectorAll(".arc>button").forEach((b,k)=>b.onclick=()=>{stop();pick(k);flip(true)});
 document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{stop();flip(b.dataset.b==="1")});
 let x0=null,swiped=false;const tee=$(".tee");
 tee.onpointerdown=e=>{x0=e.clientX;swiped=false};
@@ -98,9 +105,9 @@ const size=()=>{fx.width=fx.clientWidth;fx.height=fx.clientHeight};size();addEve
 const draw=t=>{if(scrollY<innerHeight){g.clearRect(0,0,fx.width,fx.height);P.forEach((p,n)=>{if(!reduce)p.y=(p.y-p.s+1)%1;g.globalAlpha=.3+.7*Math.abs(Math.sin(t/700+p.p));g.fillStyle=g.shadowColor=n%3?V[i].ac:"#fff";g.shadowBlur=10;g.beginPath();g.arc(p.x*fx.width,p.y*fx.height,p.r,0,7);g.fill()})}if(!reduce)requestAnimationFrame(draw)};
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{color=b.dataset.c;const x=color==="noir"?"-noir":"";
 document.querySelectorAll(".shirt").forEach((e,n)=>e.src="assets/tee-"+(n?"dos":"face")+x+".webp");
-$(".tee").classList.toggle("noir",!!x);document.querySelectorAll("[data-c]").forEach(y=>y.setAttribute("aria-pressed",y===b));order()});
+$(".tee").classList.toggle("noir",!!x);document.querySelectorAll("[data-c]").forEach(y=>y.setAttribute("aria-pressed",y===b));V=x?NOIRS:CLAIRS;build();pick(0);flip(true);stop()});
 new Image().src="assets/tee-face-noir.webp";new Image().src="assets/tee-dos-noir.webp";
-pick(0);flip(false);requestAnimationFrame(draw);spin();
+build();pick(0);flip(false);requestAnimationFrame(draw);spin();
 if(!reduce)timer=setTimeout(()=>{flip(true);timer=setInterval(next,3500)},1800);
 
 $("#rail").innerHTML=["m5","m2","m4","m1","m3","m6","m7","m8"].map((m,n)=>`<div class="card"><img src="assets/${m}.jpg" alt="Objet avec code QR ${n+1}" loading="lazy"></div>`).join("");

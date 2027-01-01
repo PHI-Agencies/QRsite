@@ -60,7 +60,24 @@ padding:calc(4.6rem + env(safe-area-inset-top,0px)) 1rem calc(.8rem + env(safe-a
 .hero .tag{grid-area:h}.view{grid-area:v}.opts{grid-area:t}.buy{grid-area:b}
 .arc{grid-area:a;width:100%;height:100%;min-height:380px}
 .arc>*{width:72px;height:72px}.arc a{font-size:.9rem}
-}</style>`);
+}
+.plan.duo{padding:1rem;border-color:#3a342b;text-align:center}
+.duo h3{font-size:2rem;margin:.6rem 0}
+.duo .two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.duo .opt{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:1.3rem .4rem;border-radius:1.4rem;color:#15120d}
+.duo .or{background:linear-gradient(145deg,#fff0b0,#e5b532 45%,#b98a14)}
+.duo .argent{background:linear-gradient(145deg,#fff,#c9ced6 45%,#9299a3)}
+.duo .opt b{font:800 clamp(2rem,9vw,2.8rem)/1 "Bricolage Grotesque",sans-serif}
+.duo .opt span{font-weight:700;line-height:1.25}.duo .opt small{line-height:1.25;min-height:2.5em}
+.duo .opt .cta{margin-top:auto;background:#15120d;color:#fff;padding:.6rem 1.1rem}
+.duo ul{text-align:left;margin:.4rem .6rem}.duo .free{font-weight:700;color:var(--fg);padding-bottom:.4rem}
+.plan.pack{border:2px solid #f0c23c;background:linear-gradient(160deg,#2a2314,#0d0b09 60%)}
+.pack .p{color:#f0c23c}.pack>small{opacity:.7;line-height:1.35}
+</style>`);
+const card=(cls,prix,tech,note)=>`<div class="opt ${cls}"><b>${prix}</b><span>FCFA<br>Impression ${tech}</span><small>${note}</small><a class="cta" target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR à "+prix+" FCFA (impression "+tech+").")}">Commander</a></div>`;
+const plan=$(".plan.hot");plan.classList.remove("hot");plan.classList.add("duo");
+plan.innerHTML=`<h3>T-shirt QR</h3><div class="two">${card("or","7 000","DTF","T-shirt blanc ou noir")}${card("argent","5 000","sublimation","T-shirt clair uniquement")}</div><ul><li>Votre logo sur le pectoral gauche</li><li>Votre QR code coloré dans le dos</li><li>Un design unique, testé au scan</li></ul><p class="free">Livraison gratuite partout au Burkina Faso</p>`;
+plan.insertAdjacentHTML("afterend",`<div class="plan pack rv"><h3 style="font-size:2rem">Pack Entreprise</h3><div class="p">50 000 <small>FCFA</small></div><p>Votre entreprise sur vos t-shirts et sur le web.</p><ul><li>2 t-shirts QR en impression DTF</li><li>Un site web d’une page : présentation, services, photos, contacts et WhatsApp</li><li>Votre QR code relié à votre site</li><li>Une série de retouches incluse</li><li>Livraison gratuite des t-shirts au Burkina Faso</li></ul><small>Nom de domaine personnalisé non inclus. Boutique en ligne ou plusieurs pages : sur devis.</small><a class="cta" target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je suis intéressé par le Pack Entreprise à 50 000 FCFA.")}">Commander le pack</a></div>`);
 
 $("#stage").innerHTML=`<div class="hero">
 <canvas id="fx" style="position:absolute;z-index:-2"></canvas>
@@ -71,11 +88,11 @@ $("#stage").innerHTML=`<div class="hero">
 </span></button></div>
 <div class="opts"><div class="toggle"><button data-b="0">Face</button><button data-b="1">Dos</button></div><div class="toggle"><button data-c="blanc" aria-pressed="true">Blanc</button><button data-c="noir" aria-pressed="false">Noir</button></div></div>
 <div class="arc" role="group" aria-label="Choisir un code QR"></div>
-<div class="buy"><div><b>7 000 FCFA</b><small>Livraison gratuite au Burkina Faso</small></div><a class="cta" target="_blank" rel="noopener">Commander</a></div>
+<div class="buy"><div><b id="prix">Dès 5 000 FCFA</b><small>Livraison gratuite au Burkina Faso</small></div><a class="cta" target="_blank" rel="noopener">Commander</a></div>
 </div>`;
 
 let i=0,back=false,timer,color="blanc";
-const order=()=>$(".buy .cta").href=WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR "+color+", design "+V[i].n+".");
+const order=()=>($("#prix").textContent=color==="noir"?"7 000 FCFA":"Dès 5 000 FCFA",$(".buy .cta")).href=WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR "+color+", design "+V[i].n+".");
 const flip=b=>{back=b;$(".flip").classList.toggle("back",b);document.querySelectorAll("[data-b]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.b===+b))};
 let M,ring,pos=0,goal=0;
 const build=()=>{$(".arc").innerHTML=`${V.map(v=>`<button aria-label="${v.n}"><img src="${v.img}" alt=""></button>`).join("")}<a target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux créer mon QR code personnalisé.")}">Créer<br>le mien</a>`;M=V.length+1;ring=[...$(".arc").children];pos=goal=0;

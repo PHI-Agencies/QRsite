@@ -57,7 +57,7 @@ padding:calc(4.6rem + env(safe-area-inset-top,0px)) 1rem calc(.8rem + env(safe-a
 .toggle button:focus-visible,.arc>:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 @media(min-width:800px){
 .hero{display:grid;grid-template:"h h" auto "a v" minmax(0,1fr) "a t" auto "a b" auto/200px minmax(0,1fr);justify-items:center;padding-inline:2rem 9rem}
-.hero .tag{grid-area:h}.view{grid-area:v}.opts{grid-area:t}.buy{grid-area:b}
+.hero .tag{grid-area:h}.view{grid-area:v}.opts{grid-area:t}.more{grid-area:b}
 .arc{grid-area:a;width:100%;height:100%;min-height:380px}
 .arc>*{width:72px;height:72px}.arc a{font-size:.9rem}
 }
@@ -73,10 +73,27 @@ padding:calc(4.6rem + env(safe-area-inset-top,0px)) 1rem calc(.8rem + env(safe-a
 .duo ul{text-align:left;margin:.4rem .6rem}.duo .free{font-weight:700;color:var(--fg);padding-bottom:.4rem}
 .plan.pack{border:2px solid #f0c23c;background:linear-gradient(160deg,#2a2314,#0d0b09 60%)}
 .pack .p{color:#f0c23c}.pack>small{opacity:.7;line-height:1.35}
+.more{font-weight:700;text-underline-offset:4px;padding:.4rem 1rem}
+.plan.duo{grid-column:1/-1;border:0;padding:0;background:none;gap:1.4rem;text-align:center}
+.plan.duo:hover{transform:none}
+.duo h3{font-size:2.2rem}
+.duo .two{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;max-width:640px;width:100%;margin:auto;padding:12px 0}
+.duo .float{display:flex;animation:floaty 4s ease-in-out infinite}
+.duo .float+.float{animation-delay:-2s}
+@keyframes floaty{50%{transform:translateY(-12px)}}
+.duo .opt{position:relative;overflow:hidden;flex:1;gap:.7rem;padding:1.8rem .5rem 1.3rem;border:1px solid #fff9;transform:perspective(700px) rotateX(var(--x,0deg)) rotateY(var(--y,0deg)) scale(var(--z,1));transition:transform .25s,box-shadow .25s}
+.duo .opt::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,#fffc,transparent);animation:shine 5s ease-in-out infinite;pointer-events:none}
+.duo .argent::after{animation-delay:1.2s}
+@keyframes shine{0%,60%{left:-60%}90%,100%{left:160%}}
+.duo .or{box-shadow:0 14px 34px #e5b53240}.duo .argent{box-shadow:0 14px 34px #c9ced635}
+.duo .opt:active{--z:1.05}
+@media(hover:hover){.duo .opt:hover{--z:1.06}.duo .or:hover{box-shadow:0 22px 50px #e5b53280}.duo .argent:hover{box-shadow:0 22px 50px #c9ced66b}}
+.duo .opt .cta{position:relative;z-index:1}
+.duo ul{list-style:none;padding:0;margin:0;color:var(--mut)}
 </style>`);
-const card=(cls,prix,tech,note)=>`<div class="opt ${cls}"><b>${prix}</b><span>FCFA<br>Impression ${tech}</span><small>${note}</small><a class="cta" target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR à "+prix+" FCFA (impression "+tech+").")}">Commander</a></div>`;
-const plan=$(".plan.hot");plan.classList.remove("hot");plan.classList.add("duo");
-plan.innerHTML=`<h3>T-shirt QR</h3><div class="two">${card("or","7 000","DTF","T-shirt blanc ou noir")}${card("argent","5 000","sublimation","T-shirt clair uniquement")}</div><ul><li>Votre logo sur le pectoral gauche</li><li>Votre QR code coloré dans le dos</li><li>Un design unique, testé au scan</li></ul><p class="free">Livraison gratuite partout au Burkina Faso</p>`;
+const card=(cls,prix,tech,note)=>`<div class="float"><div class="opt ${cls}"><b>${prix}</b><span>FCFA<br>${tech==="DTF"?"DTF":"Sublimation"}</span><small>${note}</small><a class="cta" target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR à "+prix+" FCFA (impression "+tech+").")}">Commander</a></div></div>`;
+const plan=$(".plan.hot");$(".plans").closest("section").id="tarifs";plan.classList.remove("hot");plan.classList.add("duo");
+plan.innerHTML=`<h3>T-shirt QR</h3><div class="two">${card("or","7 000","DTF","T-shirt blanc ou noir")}${card("argent","5 000","sublimation","T-shirt clair uniquement")}</div><ul><li>Logo sur le pectoral gauche · QR coloré dans le dos</li><li>Design unique, testé au scan</li></ul><p class="free">Livraison gratuite partout au Burkina Faso</p>`;
 plan.insertAdjacentHTML("afterend",`<div class="plan pack rv"><h3 style="font-size:2rem">Pack Entreprise</h3><div class="p">50 000 <small>FCFA</small></div><p>Votre entreprise sur vos t-shirts et sur le web.</p><ul><li>2 t-shirts QR en impression DTF</li><li>Un site web d’une page : présentation, services, photos, contacts et WhatsApp</li><li>Votre QR code relié à votre site</li><li>Une série de retouches incluse</li><li>Livraison gratuite des t-shirts au Burkina Faso</li></ul><small>Nom de domaine personnalisé non inclus. Boutique en ligne ou plusieurs pages : sur devis.</small><a class="cta" target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je suis intéressé par le Pack Entreprise à 50 000 FCFA.")}">Commander le pack</a></div>`);
 
 $("#stage").innerHTML=`<div class="hero">
@@ -88,11 +105,11 @@ $("#stage").innerHTML=`<div class="hero">
 </span></button></div>
 <div class="opts"><div class="toggle"><button data-b="0">Face</button><button data-b="1">Dos</button></div><div class="toggle"><button data-c="blanc" aria-pressed="true">Blanc</button><button data-c="noir" aria-pressed="false">Noir</button></div></div>
 <div class="arc" role="group" aria-label="Choisir un code QR"></div>
-<div class="buy"><div><b id="prix">Dès 5 000 FCFA</b><small>Livraison gratuite au Burkina Faso</small></div><a class="cta" target="_blank" rel="noopener">Commander</a></div>
+<a class="more" href="#tarifs">Voir les tarifs ↓</a>
 </div>`;
 
 let i=0,back=false,timer,color="blanc";
-const order=()=>($("#prix").textContent=color==="noir"?"7 000 FCFA":"Dès 5 000 FCFA",$(".buy .cta")).href=WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR "+color+", design "+V[i].n+".");
+const order=()=>$("nav .cta").href=WA+encodeURIComponent("Bonjour, je veux commander le t-shirt QR "+color+", design "+V[i].n+".");
 const flip=b=>{back=b;$(".flip").classList.toggle("back",b);document.querySelectorAll("[data-b]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.b===+b))};
 let M,ring,pos=0,goal=0;
 const build=()=>{$(".arc").innerHTML=`${V.map(v=>`<button aria-label="${v.n}"><img src="${v.img}" alt=""></button>`).join("")}<a target="_blank" rel="noopener" href="${WA+encodeURIComponent("Bonjour, je veux créer mon QR code personnalisé.")}">Créer<br>le mien</a>`;M=V.length+1;ring=[...$(".arc").children];pos=goal=0;
@@ -124,7 +141,9 @@ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{color=b.dataset.
 document.querySelectorAll(".shirt").forEach((e,n)=>e.src="assets/tee-"+(n?"dos":"face")+x+".webp");
 $(".tee").classList.toggle("noir",!!x);document.querySelectorAll("[data-c]").forEach(y=>y.setAttribute("aria-pressed",y===b));V=x?NOIRS:CLAIRS;build();pick(0);flip(true);stop()});
 new Image().src="assets/tee-face-noir.webp";new Image().src="assets/tee-dos-noir.webp";
-build();pick(0);flip(false);requestAnimationFrame(draw);spin();
+build();document.querySelectorAll(".duo .opt").forEach(c=>{c.onpointermove=e=>{if(reduce)return;const r=c.getBoundingClientRect();c.style.setProperty("--y",((e.clientX-r.left)/r.width-.5)*14+"deg");c.style.setProperty("--x",(.5-(e.clientY-r.top)/r.height)*14+"deg")};
+c.onpointerleave=c.onpointercancel=()=>{c.style.setProperty("--x","0deg");c.style.setProperty("--y","0deg")}});
+pick(0);flip(false);requestAnimationFrame(draw);spin();
 if(!reduce)timer=setTimeout(()=>{flip(true);timer=setInterval(next,3500)},1800);
 
 $("#rail").innerHTML=["m5","m2","m4","m1","m3","m6","m7","m8"].map((m,n)=>`<div class="card"><img src="assets/${m}.jpg" alt="Objet avec code QR ${n+1}" loading="lazy"></div>`).join("");
